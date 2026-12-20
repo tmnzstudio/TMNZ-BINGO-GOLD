@@ -86,4 +86,50 @@ if(running||flight){angle+=.024*dt;for(let b of balls){b.vy+=.075*dt;b.vx+=Math.
 balls.forEach(b=>ball(b.n,cx+b.x,cy+b.y,10));g.strokeStyle='#e7c77b77';g.lineWidth=2;for(let i=0;i<9;i++){g.beginPath();g.ellipse(cx,cy,Math.max(3,Math.abs(Math.cos(angle+i*Math.PI/9))*R),R,0,0,7);g.stroke()}for(let y=-96;y<=96;y+=32){g.beginPath();g.ellipse(cx,cy+y,Math.sqrt(R*R-y*y),12,0,0,7);g.stroke()}g.restore();let rim=g.createLinearGradient(100,20,350,280);['#fff1c4','#9b6829','#ffdb85','#76501f'].forEach((v,i)=>rim.addColorStop(i/3,v));g.strokeStyle=rim;g.lineWidth=7;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();metal(357,144,40,9);metal(392,144,9,38);metal(208,278,44,12);g.fillStyle='#080e0c';g.fillRect(216,290,28,12);
 if(flight){let p=Math.min(1,(t-flight.time)/1000);ball(flight.n,230+Math.max(0,p-.45)/.55*96,248+Math.sin(p*Math.PI*.65)*58,12+p*12);if(p>=1){last=flight.n;drawn.push(last);flight=null;update();status(balls.length?10:11);if(sound&&'speechSynthesis'in window){let u=new SpeechSynthesisUtterance(total===90?String(last):letters[group(last)]+' '+last);u.lang=tr(15);speechSynthesis.speak(u)}if(!balls.length){running=false;clearInterval(timer);$('start').textContent='▶ '+tr(0)}}}else if(last)ball(last,326,292,24);requestAnimationFrame(render)}
 function pick(){if(!balls.length||flight)return;let b=balls.splice(Math.floor(Math.random()*balls.length),1)[0];flight={n:b.n,time:performance.now()};status(12)}$('start').onclick=()=>{if(!balls.length)return;running=!running;clearInterval(timer);$('start').textContent=running?'Ⅱ '+tr(1):'▶ '+tr(2);status(running?13:14);if(running)timer=setInterval(pick,5000)};$('next').onclick=pick;$('reset').onclick=init;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊':'🔇';if(!sound&&'speechSynthesis'in window)speechSynthesis.cancel()};document.querySelectorAll('#modes button').forEach(btn=>btn.onclick=()=>{const chosen=Number(btn.dataset.mode);if(chosen===total)return;if((drawn.length||flight||running)&&!confirm({es:'¿Cambiar de modo y reiniciar la partida?',en:'Change mode and reset the game?',nl:'Modus wijzigen en spel resetten?'}[lang]))return;total=chosen;letters=total===75?['B','I','N','G','O']:['B','I','N','G'];document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.mode)===total)));$('heading').textContent='TMNZ BINGO '+total;document.title='TMNZ BINGO '+total+' GOLD';init()});$('language').onchange=()=>{lang=$('language').value;translate()};init();requestAnimationFrame(render);
-</script></html>
+</script><style>
+#tmnzPrivacy{position:fixed;z-index:500;bottom:12px;left:50%;transform:translateX(-50%);width:min(94vw,480px);background:#102e24;color:#fff4d8;border:1px solid #bca15e;border-radius:13px;padding:14px;box-shadow:0 10px 38px #0008;font:14px/1.45 Arial;text-align:left}
+#tmnzPrivacy[hidden]{display:none!important}#tmnzPrivacy strong{display:block;color:#ffdc91;font-size:16px;margin-bottom:4px}#tmnzPrivacy p{margin:0 0 8px}#tmnzPrivacy a{color:#ffdc91}#tmnzPrivacy .tmnzConsentActions{display:flex;gap:8px}#tmnzPrivacy .tmnzConsentActions button{flex:1;background:#244b39!important;color:#fff!important;border:1px solid #bca15e!important;margin:0;padding:10px;font-size:14px}#tmnzPrivacySettings{background:none;color:#d4bd87;border:0;text-decoration:underline;padding:8px;margin:10px 0;font:13px Arial} 
+</style>
+<footer><button id="tmnzPrivacySettings" type="button">Privacidad · Estadísticas</button></footer>
+<section id="tmnzPrivacy" hidden aria-label="Privacidad y estadísticas">
+<strong id="tmnzPrivacyTitle"></strong><p id="tmnzPrivacyText"></p><p><a id="tmnzPrivacyLink" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer"></a></p>
+<div class="tmnzConsentActions"><button id="tmnzConsentNo" type="button"></button><button id="tmnzConsentYes" type="button"></button></div>
+</section>
+<script>
+(function(){
+  'use strict';
+  const tag='G-BCD669S746', key='tmnz_bingo_stats_v1';
+  const $p=id=>document.getElementById(id);
+  const card=$p('tmnzPrivacy'), settings=$p('tmnzPrivacySettings'), langSelect=$p('language');
+  const words={
+    es:['Estadísticas opcionales','Si aceptas, Google Analytics medirá las visitas y el uso de este sitio mediante cookies. Puedes jugar sin aceptar y cambiar tu decisión cuando quieras.','Cómo usa Google los datos','Rechazar','Aceptar','Privacidad · Estadísticas'],
+    en:['Optional analytics','If you accept, Google Analytics will measure visits and use of this site using cookies. You can play without accepting and change your choice anytime.','How Google uses data','Decline','Accept','Privacy · Analytics'],
+    nl:['Optionele statistieken','Als u akkoord gaat, meet Google Analytics bezoeken en gebruik van deze website met cookies. U kunt spelen zonder akkoord te gaan en uw keuze altijd wijzigen.','Hoe Google gegevens gebruikt','Weigeren','Accepteren','Privacy · Statistieken']
+  };
+  function localize(){const l=words[langSelect&&langSelect.value]||words.es;['tmnzPrivacyTitle','tmnzPrivacyText','tmnzPrivacyLink','tmnzConsentNo','tmnzConsentYes','tmnzPrivacySettings'].forEach((id,i)=>{$p(id).textContent=l[i]});}
+  function getChoice(){try{return localStorage.getItem(key);}catch(e){return null;}}
+  function remember(v){try{localStorage.setItem(key,v);}catch(e){}}
+  let loaded=false, active=false;
+  function enable(){
+    if(active)return;active=true;
+    window['ga-disable-'+tag]=false;
+    if(loaded){window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});window.gtag('event','page_view');return;}
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
+    window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());window.gtag('config',tag,{allow_google_signals:false,allow_ad_personalization_signals:false,cookie_prefix:'tmnz_bingo',cookie_path:'/TMNZ-BINGO-GOLD/'});
+    const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(tag);document.head.appendChild(script);loaded=true;
+  }
+  function disable(){
+    active=false;
+    window['ga-disable-'+tag]=true;
+    if(loaded&&window.gtag)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  }
+  $p('tmnzConsentYes').addEventListener('click',()=>{remember('yes');card.hidden=true;enable();});
+  $p('tmnzConsentNo').addEventListener('click',()=>{remember('no');card.hidden=true;disable();});
+  settings.addEventListener('click',()=>{card.hidden=!card.hidden;});
+  if(langSelect)langSelect.addEventListener('change',localize);
+  localize();const choice=getChoice();if(choice==='yes')enable();else if(choice==='no')disable();else card.hidden=false;
+})();
+</script>
+</html>
